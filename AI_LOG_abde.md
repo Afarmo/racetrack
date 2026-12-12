@@ -33,3 +33,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Help implementing and understanding Git hooks, staged changes and `core.hooksPath`.
 - **Kept:** A shared, non-blocking pre-commit hook that reminds developers to update or review their AI logs.
 - **Changed/Rejected:** Rejected a dedicated npm script for hook installation in favor of a documented one-time setup command.
+
+## 4. GitHub Actions CI
+
+- **Asked:** Suggestions for integrating code quality checks into CI.
+- **Kept:** Running `npm ci` and `npm run check` through GitHub Actions.
+- **Changed/Rejected:** Removed the push trigger to run CI only on pull requests targeting `main`, avoiding redundant checks.
