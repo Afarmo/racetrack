@@ -27,3 +27,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Help configuring Oxfmt and Oxlint for a full-stack JavaScript project.
 - **Kept:** Shared formatting rules and separate linting environments for browser and server code.
 - **Changed/Rejected:** Kept Vite+ strictly for development tooling without introducing frontend bundling or type checking.
+
+## 3. Git Hooks
+
+- **Asked:** Help implementing and understanding Git hooks, staged changes and `core.hooksPath`.
+- **Kept:** A shared, non-blocking pre-commit hook that reminds developers to update or review their AI logs.
+- **Changed/Rejected:** Rejected a dedicated npm script for hook installation in favor of a documented one-time setup command.
