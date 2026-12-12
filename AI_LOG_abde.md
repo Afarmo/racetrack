@@ -39,3 +39,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Suggestions for integrating code quality checks into CI.
 - **Kept:** Running `npm ci` and `npm run check` through GitHub Actions.
 - **Changed/Rejected:** Removed the push trigger to run CI only on pull requests targeting `main`, avoiding redundant checks.
+
+## 5. Contribution Documentation
+
+- **Asked:** Review and improvement of my contribution guidelines.
+- **Kept:** Documentation of npm scripts, development tooling, Git hooks, CI and contribution conventions.
+- **Changed/Rejected:** Kept the documentation focused on the current development workflow rather than unimplemented functionality.
