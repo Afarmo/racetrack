@@ -21,3 +21,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Help understanding dependency types, npm scripts, npx and native Node.js features.
 - **Kept:** Shared npm scripts, native environment file loading and watch mode.
 - **Changed/Rejected:** Avoided unnecessary dependencies and redundant npx calls within scripts.
+
+## 2. Vite+ Configuration
+
+- **Asked:** Help configuring Oxfmt and Oxlint for a full-stack JavaScript project.
+- **Kept:** Shared formatting rules and separate linting environments for browser and server code.
+- **Changed/Rejected:** Kept Vite+ strictly for development tooling without introducing frontend bundling or type checking.
