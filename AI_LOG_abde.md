@@ -51,3 +51,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Help implementing the server architecture and understanding ES modules, exports, imports and Socket.IO.
 - **Kept:** Separation of Express configuration.
 - **Changed/Rejected:** Moved server initialization to separate responsibilities.
+
+## 7. Frontend Foundation
+
+- **Asked:** Help configuring static file serving, browser modules and shared Socket.IO initialization.
+- **Kept:** Automatic directory routing using `index.html` and centralized socket configuration.
+- **Changed/Rejected:** Rejected generating boilerplate for all seven interfaces.
