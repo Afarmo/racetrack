@@ -57,3 +57,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Help configuring static file serving, browser modules and shared Socket.IO initialization.
 - **Kept:** Automatic directory routing using `index.html` and centralized socket configuration.
 - **Changed/Rejected:** Rejected generating boilerplate for all seven interfaces.
+
+## 8. Environment Configuration
+
+- **Asked:** Help centralizing and validating environment variables and understanding JavaScript configuration syntax.
+- **Kept:** Dedicated configuration module.
+- **Changed/Rejected:** Kept race durations fixed in code rather than introducing unnecessary environment variables.
