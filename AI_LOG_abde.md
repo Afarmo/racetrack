@@ -45,3 +45,9 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Review and improvement of my contribution guidelines.
 - **Kept:** Documentation of npm scripts, development tooling, Git hooks, CI and contribution conventions.
 - **Changed/Rejected:** Kept the documentation focused on the current development workflow rather than unimplemented functionality.
+
+## 6. HTTP Server and Socket.IO
+
+- **Asked:** Help implementing the server architecture and understanding ES modules, exports, imports and Socket.IO.
+- **Kept:** Separation of Express configuration.
+- **Changed/Rejected:** Moved server initialization to separate responsibilities.
