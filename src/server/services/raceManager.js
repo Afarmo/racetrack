@@ -76,6 +76,70 @@ class RaceManager {
     }
 
 
+    updateDriver(sessionId, driverId, newName) {
+
+         const session = this.getSessionById(sessionId);
+
+        if (!session || session.status !== "upcoming") {
+            throw new Error("Upcoming session not found");
+        }
+
+        const driver = session.drivers.find(
+            driver => driver.id === driverId
+        );
+
+        if (!driver) {
+            throw new Error("Driver not found");
+        }
+
+        const normalizedName = newName.trim();
+
+        if (!normalizedName) {
+            throw new Error("Driver name cannot be empty");
+        }
+
+        const nameExists = session.drivers.some(
+            existingDriver =>
+                existingDriver.id !== driverId &&
+                existingDriver.name.toLowerCase() === normalizedName.toLowerCase()
+        );
+
+        if (nameExists) {
+            throw new Error("This driver name is already registered");
+        }
+
+        driver.name = normalizedName;
+
+        return driver;
+    }
+
+    removeDriver(sessionId, driverId) {
+
+        const session = this.getSessionById(sessionId);
+
+        if (!session || session.status !== "upcoming") {
+            throw new Error("Upcoming session not found");
+        }
+
+        const driverExists = session.drivers.some(
+            driver => driver.id === driverId
+        );
+
+        if (!driverExists) {
+            throw new Error("Driver not found");
+        }
+
+        session.drivers = session.drivers.filter(
+            driver => driver.id !== driverId
+        );
+
+        session.cars = session.cars.filter(
+            car => car.driverId !== driverId
+        );
+
+    return true;
+}
+
 }
 
 export default RaceManager;
