@@ -45,3 +45,27 @@ AI may assist in drafting log entries, but every entry is manually reviewed and 
 - **Asked:** Review and improvement of my contribution guidelines.
 - **Kept:** Documentation of npm scripts, development tooling, Git hooks, CI and contribution conventions.
 - **Changed/Rejected:** Kept the documentation focused on the current development workflow rather than unimplemented functionality.
+
+## 6. HTTP Server and Socket.IO
+
+- **Asked:** Help implementing the server architecture and understanding ES modules, exports, imports and Socket.IO.
+- **Kept:** Separation of Express configuration.
+- **Changed/Rejected:** Moved server initialization to separate responsibilities.
+
+## 7. Frontend Foundation
+
+- **Asked:** Help configuring static file serving, browser modules and shared Socket.IO initialization.
+- **Kept:** Automatic directory routing using `index.html` and centralized socket configuration.
+- **Changed/Rejected:** Rejected generating boilerplate for all seven interfaces.
+
+## 8. Environment Configuration
+
+- **Asked:** Help centralizing and validating environment variables and understanding JavaScript configuration syntax.
+- **Kept:** Dedicated configuration module.
+- **Changed/Rejected:** Kept race durations fixed in code rather than introducing unnecessary environment variables.
+
+## 9. Foundation Documentation
+
+- **Asked:** Help documenting interface development.
+- **Kept:** Interface conventions and shared Socket.IO usage.
+- **Changed/Rejected:** Limited documentation to the existing foundation rather than unimplemented functionality.

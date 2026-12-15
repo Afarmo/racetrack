@@ -90,3 +90,32 @@ Entries must document what was asked, what was accepted and what was changed or 
 AI-generated entries must be manually reviewed and committed alongside the changes they describe.
 
 Developers are responsible for understanding and verifying all AI-assisted contributions.
+
+## Adding an Interface
+
+Each interface is located in its own directory under `src/client/`.
+
+```text
+interface-name/
+├── index.html
+├── interface-name.js
+└── interface-name.css
+```
+
+Express automatically serves interfaces at `/<interface-name>`. No additional HTTP route registration is required.
+
+Use `src/client/next-race/` as a reference implementation.
+
+### Shared Resources
+
+- `src/client/shared/style.css` — shared styles.
+- `src/client/shared/socket.js` — shared Socket.IO client configuration.
+- `src/client/assets/` — shared static assets.
+
+### Socket.IO
+
+Include the Socket.IO client library in the HTML and import the shared socket instance in the interface's JavaScript module.
+
+Automatic connections are disabled by default. Public interfaces can call `socket.connect()` immediately. Employee interfaces must obtain an access key before connecting.
+
+All application data must be communicated through Socket.IO events rather than REST endpoints or polling.
