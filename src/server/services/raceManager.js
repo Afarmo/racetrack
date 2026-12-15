@@ -19,6 +19,13 @@ class RaceManager {
         return session;
     }
 
+    getSessionById(sessionId) {
+
+       return this.sessions.find(
+            session => session.id === sessionId
+        );
+    }
+
     getUpcomingSessions() {
         return this.sessions.filter(
             session => session.status === "upcoming"
@@ -137,8 +144,22 @@ class RaceManager {
             car => car.driverId !== driverId
         );
 
-    return true;
-}
+        return true;
+    }
+
+    removeSession(sessionId) {
+
+        const session = this.getSessionById(sessionId);
+
+        if (!session) {
+            throw new Error("Session not found");
+        }
+        this.sessions = this.sessions.filter(
+            session => session.id !== sessionId
+        );
+
+        return true;
+    }
 
 }
 
