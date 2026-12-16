@@ -1,4 +1,4 @@
-import RaceManager from './services/raceManager.js';
+import RaceManager from './services/RaceManager.js';
 
 const manager = new RaceManager();
 
