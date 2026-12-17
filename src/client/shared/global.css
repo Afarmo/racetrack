@@ -1,0 +1,20 @@
+:root {
+  --background: #0b0f14;
+  --surface: #151b23;
+  --border: #263141;
+  --primary-text: #f1f5f9;
+  --muted-text: #94a3b8;
+  --primary-action: #2563eb;
+
+  --safe: #008000;
+  --hazard: #ffff00;
+  --danger: #ff0000;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  padding: 0px;
+  margin: 0px;
+}
