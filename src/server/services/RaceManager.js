@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import RaceSession from '../models/RaceSession.js';
 import Driver from '../models/Driver.js';
 import Car from '../models/Car.js';
-
 class RaceManager {
   constructor() {
     this.sessions = [];
@@ -141,3 +140,4 @@ class RaceManager {
 }
 
 export default RaceManager;
+
