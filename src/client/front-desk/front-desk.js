@@ -22,12 +22,14 @@ import { socket } from '../shared/socket.js';
 //   });
 
 
-
+let selectedSessionId = null;
 
 const connectionStatus = document.getElementById("connection-status");
 const createSession = document.getElementById("create-session");
 const sessionList = document.getElementById("session-list");
-
+const sessionTitle = document.getElementById("session-title");
+const deleteSession = document.getElementById("delete-session");
+const addDriver = document.getElementById("add-driver");
 
 
 socket.on('connect', () => {
@@ -50,7 +52,10 @@ socket.on("sessions:updated", (sessions) => {
     renderSessions(sessions);
 });
 function renderSessions(sessions) {
-    
+    const exists = sessions.some(session => session.id === selectedSessionId);
+    if (selectedSessionId !== null && !exists) {
+        resetSelection();
+    }
     sessionList.replaceChildren()
 
     sessions.forEach((session, index) => {
@@ -61,10 +66,36 @@ function renderSessions(sessions) {
         span2.textContent = `${session.drivers.length}/8 Drivers`
         button.dataset.sessionId = session.id;
         button.classList.add("session-item");
+         if (selectedSessionId === session.id){
+             button.classList.add("selected");
+             sessionTitle.textContent = span1.textContent
+        }
         button.append(span1, span2)
-        
+        button.addEventListener("click", () => {
+   
+            selectedSessionId = button.dataset.sessionId 
+            sessionList.querySelectorAll(".session-item").forEach((s) => {
+                s.classList.remove("selected")
+             });
+            button.classList.add("selected")
+            sessionTitle.textContent = span1.textContent;
+            deleteSession.disabled =false
+            addDriver.disabled = false
+        });
         sessionList.append(button)
-    });
+    });    
+}
+deleteSession.addEventListener("click", () => {
+    if (selectedSessionId){
+        socket.emit("sessions:remove", (selectedSessionId))
+    }
+});
+
+function resetSelection() {
+    selectedSessionId = null;
+    sessionTitle.textContent = "No session selected";
+    deleteSession.disabled = true;
+    addDriver.disabled = true;
 }
 
 socket.connect();

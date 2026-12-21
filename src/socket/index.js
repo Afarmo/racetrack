@@ -22,6 +22,15 @@ export function initSocket(server) {
     io.emit("sessions:updated", sessions);
   })  
 
+  socket.on("sessions:remove", (sessionId) => {
+    // Remove the session using RaceManager
+    raceManager.removeSession(sessionId)
+    // Retrieve the remaining upcoming sessions
+    const sessions = raceManager.getUpcomingSessions()
+    
+    // Broadcast "sessions:updated"
+    io.emit("sessions:updated", sessions);
+});
 
   });
 
