@@ -31,6 +31,12 @@ const sessionTitle = document.getElementById("session-title");
 const deleteSession = document.getElementById("delete-session");
 const addDriver = document.getElementById("add-driver");
 
+const driverForm = document.getElementById("driver-form");
+const driverName = document.getElementById("driver-name");
+const carNumber = document.getElementById("car-number");
+const driverList = document.getElementById("driver-list");
+const feedbackMessage = document.getElementById("feedback-message");
+
 
 socket.on('connect', () => {
    console.log('Connected:', socket.id);
@@ -47,6 +53,23 @@ socket.on('disconnect', () => {
 createSession.addEventListener("click", () => {
     socket.emit("sessions:create");
 });
+
+driverForm.addEventListener("submit", (e)=>{
+    e.preventDefault();
+    if(!selectedSessionId) return
+
+    const theDriverName = driverName.value.trim()
+    if (theDriverName === '') return
+
+    const driverObj = {
+        sessionId : selectedSessionId,
+        name:theDriverName,
+        carNumber : carNumber.value,
+    }
+    socket.emit("drivers:add", driverObj)
+})
+
+
 
 socket.on("sessions:updated", (sessions) => {
     renderSessions(sessions);
@@ -69,6 +92,7 @@ function renderSessions(sessions) {
          if (selectedSessionId === session.id){
              button.classList.add("selected");
              sessionTitle.textContent = span1.textContent
+             renderDrivers(session.drivers);
         }
         button.append(span1, span2)
         button.addEventListener("click", () => {
@@ -81,6 +105,7 @@ function renderSessions(sessions) {
             sessionTitle.textContent = span1.textContent;
             deleteSession.disabled =false
             addDriver.disabled = false
+            renderDrivers(session.drivers)
         });
         sessionList.append(button)
     });    
@@ -96,6 +121,35 @@ function resetSelection() {
     sessionTitle.textContent = "No session selected";
     deleteSession.disabled = true;
     addDriver.disabled = true;
+    driverList.replaceChildren();
 }
+
+function renderDrivers(drivers) {
+    driverList.replaceChildren();
+
+    drivers.forEach((driver) => {
+        // Create a tr element
+        const driverTr = document.createElement("tr")
+        // Create a td for the driver's name
+        const driverNametd = document.createElement("td")
+        driverNametd.textContent = driver.name
+        // Create a td for the car number
+        const carNumbertd = document.createElement("td")
+        carNumbertd.textContent = driver.carNumber
+      // Create a td for the actions
+        const ActionTd = document.createElement("td")
+        // Create Edit and Remove buttons
+        const EditButton = document.createElement("button")
+        EditButton.textContent = "Edit"
+        const RemoveButton = document.createElement("button")
+        RemoveButton.textContent = "Remove"
+        // Append everything together
+        ActionTd.append(EditButton, RemoveButton)
+        driverTr.append(driverNametd, carNumbertd, ActionTd)
+        driverList.append(driverTr)
+    });
+}
+
+
 
 socket.connect();
