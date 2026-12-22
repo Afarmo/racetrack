@@ -1,28 +1,8 @@
 import { socket } from '../shared/socket.js';
-//const socket = io()
-// const form = document.createElement("form")
-// const input = document.createElement('textarea')
-// const submit = document.createElement("button")
-// submit.textContent = "submit"
-// const messages = document.createElement('ul')
-// form.append(input, submit)
-// document.body.append(form, messages)
-// form.addEventListener("submit", (e) =>{
-//   e.preventDefault()
-//   if (input.value){
-//     socket.emit("event emit", input.value)
-//     input.value=''
-//   }
-// })
-// socket.on('event recieved', (msg) => {
-//     const item = document.createElement('li');
-//     item.textContent = msg;
-//     messages.appendChild(item);
-//     window.scrollTo(0, document.body.scrollHeight);
-//   });
 
 
 let selectedSessionId = null;
+let editingDriverId = null;
 
 const connectionStatus = document.getElementById("connection-status");
 const createSession = document.getElementById("create-session");
@@ -44,8 +24,8 @@ socket.on('connect', () => {
     connectionStatus.textContent = "Connected";
 });
 
-socket.on('disconnect', () => {
-  console.log('Disconnected');
+socket.on('disconnect', (reason) => {
+  console.log('Disconnected:', reason);
     connectionStatus.style.color = "var(--red)";
     connectionStatus.textContent = "Disconnected";
 });
@@ -60,13 +40,39 @@ driverForm.addEventListener("submit", (e)=>{
 
     const theDriverName = driverName.value.trim()
     if (theDriverName === '') return
+    if (editingDriverId !== null) {
+        const driverObj = {
+            sessionId: selectedSessionId,
+            driverId : editingDriverId,
+            name: theDriverName,
+            carNumber: carNumber.value
+        };
 
-    const driverObj = {
-        sessionId : selectedSessionId,
-        name:theDriverName,
-        carNumber : carNumber.value,
+        socket.emit("drivers:update", driverObj, (response) => {
+         if (response.success) {
+            resetDriverForm();
+            feedbackMessage.textContent = "";
+        } else {
+            feedbackMessage.textContent = response.error;
+        }
+        });
+    } else {
+        const driverObj = {
+            sessionId: selectedSessionId,
+            name: theDriverName,
+            carNumber: carNumber.value
+        };
+
+        socket.emit("drivers:add", driverObj, (response) => {
+                if (response.success) {
+                    resetDriverForm();
+                    feedbackMessage.textContent = "";
+                } else {
+                     feedbackMessage.textContent = response.error;
+                }
+        });
     }
-    socket.emit("drivers:add", driverObj)
+    driverName.value = ''
 })
 
 
@@ -96,7 +102,9 @@ function renderSessions(sessions) {
         }
         button.append(span1, span2)
         button.addEventListener("click", () => {
-   
+            if (selectedSessionId !== session.id) {
+                resetDriverForm();
+            }
             selectedSessionId = button.dataset.sessionId 
             sessionList.querySelectorAll(".session-item").forEach((s) => {
                 s.classList.remove("selected")
@@ -122,34 +130,58 @@ function resetSelection() {
     deleteSession.disabled = true;
     addDriver.disabled = true;
     driverList.replaceChildren();
+
+    resetDriverForm();
 }
+function resetDriverForm() {
+    editingDriverId = null;
+    driverName.value = "";
+    carNumber.value = "auto";
+    addDriver.textContent = "+ Add Driver";
+}
+
 
 function renderDrivers(drivers) {
     driverList.replaceChildren();
 
     drivers.forEach((driver) => {
-        // Create a tr element
         const driverTr = document.createElement("tr")
-        // Create a td for the driver's name
         const driverNametd = document.createElement("td")
         driverNametd.textContent = driver.name
-        // Create a td for the car number
         const carNumbertd = document.createElement("td")
         carNumbertd.textContent = driver.carNumber
-      // Create a td for the actions
         const ActionTd = document.createElement("td")
-        // Create Edit and Remove buttons
         const EditButton = document.createElement("button")
         EditButton.textContent = "Edit"
+        EditButton.addEventListener("click", () => {
+             editingDriverId = driver.id
+            driverName.value = driver.name
+            addDriver.textContent = "Save Changes"
+            driverName.focus()
+        });
         const RemoveButton = document.createElement("button")
         RemoveButton.textContent = "Remove"
-        // Append everything together
+        RemoveButton.addEventListener("click", () => {
+            if (selectedSessionId !== null){
+
+                const obj = {
+                    sessionId : selectedSessionId,
+                    driverId : driver.id
+                }
+                socket.emit("drivers:remove" , obj)
+            }
+        });
+        EditButton.classList.add("edit-driver");
+        RemoveButton.classList.add("remove-driver");
         ActionTd.append(EditButton, RemoveButton)
         driverTr.append(driverNametd, carNumbertd, ActionTd)
         driverList.append(driverTr)
     });
 }
 
+socket.on("connect_error", (error) => {
+    console.error("Connection error:", error.message);
+});
 
 
 socket.connect();

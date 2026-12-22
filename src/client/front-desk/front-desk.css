@@ -261,3 +261,24 @@ select {
     border-color: var(--green);
     background-color: #142a24;
 }
+
+.edit-driver {
+    margin-right: 8px;
+}
+
+.remove-driver {
+    background-color: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+}
+
+.remove-driver:hover {
+    background-color: var(--red);
+    color: white;
+}
+
+#feedback-message {
+    color: var(--red);
+    font-size: 14px;
+    margin-top: 12px;
+}

@@ -24,19 +24,51 @@ export function initSocket(server) {
     io.emit("sessions:updated", sessions);
   })  
 
-  socket.on("drivers:add", (driverObj) => {
-    // Extract the properties from driverObj
-     // const { sessionId, name, carNumber } = driverObj;
-      const sessionId = driverObj.sessionId
-      const name = driverObj.name
-      const carNumber = driverObj.carNumber
-    // Register the driver using raceManager.addDriver()
-      raceManager.addDriver(sessionId, name)
-    // Retrieve the updated upcoming sessions
-      const sessions = raceManager.getUpcomingSessions()
-    // Broadcast "sessions:updated"
-      io.emit("sessions:updated", sessions)
-  });
+  socket.on("drivers:update", (driverObj, callback) => {
+    try {
+        const { sessionId, driverId, name } = driverObj;
+
+        raceManager.updateDriver(sessionId, driverId, name);
+
+        const sessions = raceManager.getUpcomingSessions();
+        io.emit("sessions:updated", sessions);
+
+        callback({ success: true });
+
+    } catch (error) {
+        callback({
+            success: false,
+            error: error.message
+        });
+    }
+});
+
+
+  socket.on("drivers:add", (driverObj, callback) => {
+    try {
+        const { sessionId, name, carNumber } = driverObj;
+
+        raceManager.addDriver(sessionId, name);
+
+        const sessions = raceManager.getUpcomingSessions();
+
+        io.emit("sessions:updated", sessions);
+
+        callback({ success: true });
+
+    } catch (error) {
+        callback({
+            success: false,
+            error: error.message
+        });
+    }
+});
+
+  socket.on("drivers:remove", ({ sessionId, driverId }) => {
+    raceManager.removeDriver(sessionId , driverId)
+    io.emit("sessions:updated", raceManager.getUpcomingSessions())
+});
+
 
   socket.on("sessions:remove", (sessionId) => {
     // Remove the session using RaceManager
