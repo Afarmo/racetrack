@@ -140,4 +140,3 @@ class RaceManager {
 }
 
 export default RaceManager;
-

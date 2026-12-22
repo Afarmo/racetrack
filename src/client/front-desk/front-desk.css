@@ -1,284 +1,287 @@
-
 /* ===== Color palette ===== */
 
 :root {
-    --background: #060b19;
-    --panel: #111827;
-    --border: #26344d;
-    --text: #f5f7fa;
-    --muted: #94a3b8;
-    --green: #22c55e;
-    --red: #ef5350;
-    --hover: #1c2638;
+  --background: #060b19;
+  --panel: #111827;
+  --border: #26344d;
+  --text: #f5f7fa;
+  --muted: #94a3b8;
+  --green: #22c55e;
+  --red: #ef5350;
+  --hover: #1c2638;
 }
 
 /* ===== Global styles ===== */
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: var(--background);
-    color: var(--text);
-    min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--text);
+  min-height: 100vh;
 }
 
-button, input, select {
-    font: inherit;
+button,
+input,
+select {
+  font: inherit;
 }
 
 /* ===== Header ===== */
 
 .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 30px;
-    border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--border);
 }
 
 .topbar h1 {
-    font-size: 18px;
-    letter-spacing: 1px;
+  font-size: 18px;
+  letter-spacing: 1px;
 }
 
 #connection-status {
-    color: var(--red);
-    font-size: 13px;
+  color: var(--red);
+  font-size: 13px;
 }
 
 /* ===== Main layout ===== */
 
 .dashboard {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    align-items: start;
-    gap: 20px;
-    padding: 25px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: start;
+  gap: 20px;
+  padding: 25px;
 }
 
 /* ===== Panels ===== */
 
 .panel {
-    background-color: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    min-width: 0;
-    min-height: 350px;
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  min-width: 0;
+  min-height: 350px;
 }
 
 .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
 }
 
 .panel-header h2 {
-    font-size: 18px;
+  font-size: 18px;
 }
 
 /* ===== Buttons ===== */
 
 button {
-    background-color: var(--green);
-    color: var(--background);
-    border: none;
-    border-radius: 5px;
-    padding: 10px 15px;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.2s;
+  background-color: var(--green);
+  color: var(--background);
+  border: none;
+  border-radius: 5px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
 
 button:hover:not(:disabled) {
-    background-color: #16a34a;
+  background-color: #16a34a;
 }
 
 button:disabled {
-    background-color: var(--border);
-    color: var(--muted);
-    cursor: not-allowed;
+  background-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 #delete-session:not(:disabled) {
-    background-color: transparent;
-    border: 1px solid var(--red);
-    color: var(--red);
+  background-color: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
 }
 
 #delete-session:hover:not(:disabled) {
-    background-color: var(--red);
-    color: white;
+  background-color: var(--red);
+  color: white;
 }
 
 /* ===== Session list ===== */
 
 #session-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* ===== Driver registration form ===== */
 
 #driver-form {
-    display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 15px;
-    padding-bottom: 25px;
-    margin-bottom: 15px;
-    border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding-bottom: 25px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border);
 }
 
 .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-    min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 150px;
 }
 
 label {
-    font-size: 13px;
-    color: var(--muted);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-input, select {
-    width: 100%;
-    padding: 10px 12px;
-    background-color: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    outline: none;
-    font-size: 14px;
-    color-scheme: dark;
+input,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: none;
+  font-size: 14px;
+  color-scheme: dark;
 }
 
-input:focus, select:focus {
-    border-color: var(--green);
+input:focus,
+select:focus {
+  border-color: var(--green);
 }
 
 input::placeholder {
-    color: var(--muted);
+  color: var(--muted);
 }
 
 select {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 /* ===== Drivers table ===== */
 
 #drivers-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
 #drivers-table th {
-    padding: 14px 10px;
-    color: var(--muted);
-    font-size: 13px;
-    border-bottom: 1px solid var(--border);
+  padding: 14px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
 }
 
 #drivers-table td {
-    padding: 14px 10px;
-    font-size: 14px;
-    border-bottom: 1px solid var(--border);
+  padding: 14px 10px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 #drivers-table tbody tr:nth-child(even) {
-    background-color: #131d30;
+  background-color: #131d30;
 }
 
 #drivers-table tbody tr:hover {
-    background-color: var(--hover);
+  background-color: var(--hover);
 }
 
 /* ===== Feedback ===== */
 
 #feedback-message {
-    margin-top: 15px;
-    font-size: 13px;
+  margin-top: 15px;
+  font-size: 13px;
 }
 
 /* ===== Responsive layout ===== */
 
 @media (max-width: 800px) {
-    .dashboard {
-        grid-template-columns: 1fr;
-        padding: 15px;
-    }
+  .dashboard {
+    grid-template-columns: 1fr;
+    padding: 15px;
+  }
 
-    .topbar {
-        padding: 15px;
-    }
+  .topbar {
+    padding: 15px;
+  }
 
-    .topbar h1 {
-        font-size: 14px;
-    }
+  .topbar h1 {
+    font-size: 14px;
+  }
 
-    #driver-form {
-        flex-direction: column;
-        align-items: stretch;
-    }
+  #driver-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .session-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 16px;
-    background-color: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px;
+  background-color: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 
 .session-item:hover:not(:disabled) {
-    background-color: var(--hover);
-    border-color: var(--green);
+  background-color: var(--hover);
+  border-color: var(--green);
 }
 
 .session-item span:last-child {
-    color: var(--muted);
-    font-size: 12px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .session-item.selected {
-    border-color: var(--green);
-    background-color: #142a24;
+  border-color: var(--green);
+  background-color: #142a24;
 }
 
 .edit-driver {
-    margin-right: 8px;
+  margin-right: 8px;
 }
 
 .remove-driver {
-    background-color: transparent;
-    color: var(--red);
-    border: 1px solid var(--red);
+  background-color: transparent;
+  color: var(--red);
+  border: 1px solid var(--red);
 }
 
 .remove-driver:hover {
-    background-color: var(--red);
-    color: white;
+  background-color: var(--red);
+  color: white;
 }
 
 #feedback-message {
-    color: var(--red);
-    font-size: 14px;
-    margin-top: 12px;
+  color: var(--red);
+  font-size: 14px;
+  margin-top: 12px;
 }

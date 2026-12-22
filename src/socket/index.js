@@ -6,83 +6,75 @@ export function initSocket(server) {
     transports: ['websocket'],
   });
 
-  const raceManager = new RaceManager()
+  const raceManager = new RaceManager();
 
   io.on('connection', (socket) => {
     console.log(`Client connected: ${socket.id}`);
-  
-    socket.emit("sessions:updated", raceManager.getUpcomingSessions());
 
-  socket.on('disconnect', (socket) => {
+    socket.emit('sessions:updated', raceManager.getUpcomingSessions());
+
+    socket.on('disconnect', (socket) => {
       console.log(`Client disconnected: ${socket.id}`);
     });
-  
 
-  socket.on("sessions:create", ()=>{
-    raceManager.createSession();
-    const sessions = raceManager.getUpcomingSessions()
-    io.emit("sessions:updated", sessions);
-  })  
+    socket.on('sessions:create', () => {
+      raceManager.createSession();
+      const sessions = raceManager.getUpcomingSessions();
+      io.emit('sessions:updated', sessions);
+    });
 
-  socket.on("drivers:update", (driverObj, callback) => {
-    try {
+    socket.on('drivers:update', (driverObj, callback) => {
+      try {
         const { sessionId, driverId, name } = driverObj;
 
         raceManager.updateDriver(sessionId, driverId, name);
 
         const sessions = raceManager.getUpcomingSessions();
-        io.emit("sessions:updated", sessions);
+        io.emit('sessions:updated', sessions);
 
         callback({ success: true });
-
-    } catch (error) {
+      } catch (error) {
         callback({
-            success: false,
-            error: error.message
+          success: false,
+          error: error.message,
         });
-    }
-});
+      }
+    });
 
-
-  socket.on("drivers:add", (driverObj, callback) => {
-    try {
-        const { sessionId, name, carNumber } = driverObj;
+    socket.on('drivers:add', (driverObj, callback) => {
+      try {
+        const { sessionId, name, _ } = driverObj;
 
         raceManager.addDriver(sessionId, name);
 
         const sessions = raceManager.getUpcomingSessions();
 
-        io.emit("sessions:updated", sessions);
+        io.emit('sessions:updated', sessions);
 
         callback({ success: true });
-
-    } catch (error) {
+      } catch (error) {
         callback({
-            success: false,
-            error: error.message
+          success: false,
+          error: error.message,
         });
-    }
-});
+      }
+    });
 
-  socket.on("drivers:remove", ({ sessionId, driverId }) => {
-    raceManager.removeDriver(sessionId , driverId)
-    io.emit("sessions:updated", raceManager.getUpcomingSessions())
-});
+    socket.on('drivers:remove', ({ sessionId, driverId }) => {
+      raceManager.removeDriver(sessionId, driverId);
+      io.emit('sessions:updated', raceManager.getUpcomingSessions());
+    });
 
+    socket.on('sessions:remove', (sessionId) => {
+      // Remove the session using RaceManager
+      raceManager.removeSession(sessionId);
+      // Retrieve the remaining upcoming sessions
+      const sessions = raceManager.getUpcomingSessions();
 
-  socket.on("sessions:remove", (sessionId) => {
-    // Remove the session using RaceManager
-    raceManager.removeSession(sessionId)
-    // Retrieve the remaining upcoming sessions
-    const sessions = raceManager.getUpcomingSessions()
-    
-    // Broadcast "sessions:updated"
-    io.emit("sessions:updated", sessions);
-});
-
+      // Broadcast "sessions:updated"
+      io.emit('sessions:updated', sessions);
+    });
   });
 
-
-return io;
-
+  return io;
 }
