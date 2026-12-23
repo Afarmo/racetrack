@@ -9,20 +9,26 @@ export function initSocket(server) {
   const raceManager = new RaceManager();
 
   io.on('connection', (socket) => {
+    //Connection lifecycle
     console.log(`Client connected: ${socket.id}`);
-
-    socket.emit('sessions:updated', raceManager.getUpcomingSessions());
-
     socket.on('disconnect', (socket) => {
       console.log(`Client disconnected: ${socket.id}`);
     });
 
+    //Race Session Management
+    socket.emit('sessions:updated', raceManager.getUpcomingSessions());
     socket.on('sessions:create', () => {
       raceManager.createSession();
       const sessions = raceManager.getUpcomingSessions();
       io.emit('sessions:updated', sessions);
     });
+    socket.on('sessions:remove', (sessionId) => {
+      raceManager.removeSession(sessionId);
+      const sessions = raceManager.getUpcomingSessions();
+      io.emit('sessions:updated', sessions);
+    });
 
+    //Driver Management
     socket.on('drivers:update', (driverObj, callback) => {
       try {
         const { sessionId, driverId, name, carNumber } = driverObj;
@@ -65,15 +71,7 @@ export function initSocket(server) {
       io.emit('sessions:updated', raceManager.getUpcomingSessions());
     });
 
-    socket.on('sessions:remove', (sessionId) => {
-      // Remove the session using RaceManager
-      raceManager.removeSession(sessionId);
-      // Retrieve the remaining upcoming sessions
-      const sessions = raceManager.getUpcomingSessions();
-
-      // Broadcast "sessions:updated"
-      io.emit('sessions:updated', sessions);
-    });
+    
   });
 
   return io;
