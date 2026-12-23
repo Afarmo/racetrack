@@ -25,9 +25,9 @@ export function initSocket(server) {
 
     socket.on('drivers:update', (driverObj, callback) => {
       try {
-        const { sessionId, driverId, name } = driverObj;
+        const { sessionId, driverId, name, carNumber } = driverObj;
 
-        raceManager.updateDriver(sessionId, driverId, name);
+        raceManager.updateDriver(sessionId, driverId, name, carNumber);
 
         const sessions = raceManager.getUpcomingSessions();
         io.emit('sessions:updated', sessions);
@@ -43,9 +43,9 @@ export function initSocket(server) {
 
     socket.on('drivers:add', (driverObj, callback) => {
       try {
-        const { sessionId, name, _ } = driverObj;
+        const { sessionId, name, carNumber } = driverObj;
 
-        raceManager.addDriver(sessionId, name);
+        raceManager.addDriver(sessionId, name, carNumber);
 
         const sessions = raceManager.getUpcomingSessions();
 
