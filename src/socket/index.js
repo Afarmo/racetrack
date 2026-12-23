@@ -70,8 +70,6 @@ export function initSocket(server) {
       raceManager.removeDriver(sessionId, driverId);
       io.emit('sessions:updated', raceManager.getUpcomingSessions());
     });
-
-    
   });
 
   return io;

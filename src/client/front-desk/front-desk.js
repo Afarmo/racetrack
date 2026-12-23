@@ -1,6 +1,5 @@
 import { socket } from '../shared/socket.js';
 
-
 // Application state
 let selectedSessionId = null;
 let editingDriverId = null;
@@ -18,7 +17,6 @@ const carNumber = document.getElementById('car-number');
 const driverList = document.getElementById('driver-list');
 const feedbackMessage = document.getElementById('feedback-message');
 
-
 //Helper Functions
 function resetSelection() {
   selectedSessionId = null;
@@ -35,7 +33,6 @@ function resetDriverForm() {
   carNumber.value = 'auto';
   addDriver.textContent = '+ Add Driver';
 }
-
 
 //Rendering Functions
 function renderSessions(sessions) {
@@ -78,7 +75,6 @@ function renderSessions(sessions) {
     sessionList.append(button);
   });
 }
-
 
 function renderDrivers(drivers) {
   driverList.replaceChildren();
@@ -148,7 +144,7 @@ function renderAvailableCars(drivers, editingDriverId = null) {
 }
 /////////////////
 
-//DOM event Listeners 
+//DOM event Listeners
 createSession.addEventListener('click', () => {
   socket.emit('sessions:create');
 });
@@ -221,6 +217,5 @@ socket.on('sessions:updated', (sessions) => {
 socket.on('connect_error', (error) => {
   console.error('Connection error:', error.message);
 });
-
 
 socket.connect();
