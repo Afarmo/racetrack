@@ -95,7 +95,7 @@ function renderSessions(sessions) {
       button.classList.add('selected');
       sessionTitle.textContent = span1.textContent;
       renderDrivers(session.drivers);
-    renderAvailableCars(session.drivers, editingDriverId);
+      renderAvailableCars(session.drivers, editingDriverId);
     }
     button.append(span1, span2);
     button.addEventListener('click', () => {
@@ -111,7 +111,7 @@ function renderSessions(sessions) {
       deleteSession.disabled = false;
       addDriver.disabled = false;
       renderDrivers(session.drivers);
-      renderAvailableCars(session.drivers)
+      renderAvailableCars(session.drivers);
     });
     sessionList.append(button);
   });
@@ -182,37 +182,31 @@ socket.on('connect_error', (error) => {
   console.error('Connection error:', error.message);
 });
 
-function renderAvailableCars(drivers, editingDriverId = null){
-    const previousValue = carNumber.value;  
-    carNumber.replaceChildren();
+function renderAvailableCars(drivers, editingDriverId = null) {
+  const previousValue = carNumber.value;
+  carNumber.replaceChildren();
 
-    const option = document.createElement("option");
-    option.value = "auto";
-    option.textContent = "Auto-select";
-    carNumber.append(option);
+  const option = document.createElement('option');
+  option.value = 'auto';
+  option.textContent = 'Auto-select';
+  carNumber.append(option);
 
-   const occupiedCars = drivers
-    .filter(d => d.id !== editingDriverId)
-    .map(d => d.carNumber);
+  const occupiedCars = drivers.filter((d) => d.id !== editingDriverId).map((d) => d.carNumber);
 
-    Array.from({ length: 8 }, (_, index) => index + 1)
-        .forEach((number) => {
-            if (!occupiedCars.includes(number)) {
-                const subOption = document.createElement("option");
-                subOption.value = String(number);
-                subOption.textContent = `Car ${number}`;
-                carNumber.append(subOption);
-            }
-        });
-    
-    const stillAvailable = Array.from(carNumber.options)
-    .some(option => option.value === previousValue);
+  Array.from({ length: 8 }, (_, index) => index + 1).forEach((number) => {
+    if (!occupiedCars.includes(number)) {
+      const subOption = document.createElement('option');
+      subOption.value = String(number);
+      subOption.textContent = `Car ${number}`;
+      carNumber.append(subOption);
+    }
+  });
 
-    carNumber.value = stillAvailable ? previousValue : "auto";
+  const stillAvailable = Array.from(carNumber.options).some(
+    (option) => option.value === previousValue,
+  );
 
+  carNumber.value = stillAvailable ? previousValue : 'auto';
 }
-
-
-
 
 socket.connect();
