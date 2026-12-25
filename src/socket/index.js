@@ -2,7 +2,6 @@ import { Server } from 'socket.io';
 import RaceManager from '../server/services/RaceManager.js';
 import { authenticateSocket } from './auth.js';
 
-
 export function initSocket(server) {
   const io = new Server(server, {
     transports: ['websocket'],
@@ -13,7 +12,7 @@ export function initSocket(server) {
   io.on('connection', (socket) => {
     //Connection lifecycle
     console.log(`Client connected: ${socket.id}`);
-     console.log(`Role: ${socket.data.role}`);
+    console.log(`Role: ${socket.data.role}`);
 
     socket.on('disconnect', (socket) => {
       console.log(`Client disconnected: ${socket.id}`);

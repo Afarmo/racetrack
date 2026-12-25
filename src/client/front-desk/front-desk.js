@@ -218,4 +218,4 @@ socket.on('connect_error', (error) => {
   console.error('Connection error:', error.message);
 });
 
-connectWithAuth("receptionist");
+connectWithAuth('receptionist');
