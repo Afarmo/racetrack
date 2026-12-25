@@ -3,9 +3,12 @@ import { randomUUID } from 'node:crypto';
 import RaceSession from '../models/RaceSession.js';
 import Driver from '../models/Driver.js';
 import Car from '../models/Car.js';
+import { config } from '../config.js';
 class RaceManager {
   constructor() {
     this.sessions = [];
+    this.raceTimer = null;
+    this.raceDeadline = null;
   }
 
   createSession() {
@@ -172,15 +175,123 @@ class RaceManager {
   }
 
   removeSession(sessionId) {
-    const session = this.getSessionById(sessionId);
+      const session = this.getSessionById(sessionId);
 
     if (!session) {
-      throw new Error('Session not found');
+        throw new Error("Session not found");
     }
-    this.sessions = this.sessions.filter((session) => session.id !== sessionId);
 
-    return true;
+    if (session.status !== "upcoming") {
+        throw new Error("Only upcoming sessions can be removed");
+    }
+
+    this.sessions = this.sessions.filter(s => s.id !== sessionId);
   }
+
+  getActiveSession(){
+    return this.sessions.find(s => s.status === "active")
+  }
+  getNextSession(){
+    return this.sessions.find(s => s.status === "upcoming")
+  }
+  startRace(){
+    if (this.getActiveSession()) {
+        throw new Error("A race is already active");
+    }
+
+    const session = this.getNextSession();
+
+    if (!session) {
+        throw new Error("No upcoming races");
+    }
+
+    session.status = "active";
+    session.raceMode = "safe";
+    session.startTime = Date.now();
+    this.startRaceTimer();
+
+    return session;
+  }
+  setRaceMode(mode){
+    const modes = ["safe", "hazard", "danger", "finish"];
+
+    if (!modes.includes(mode)) {
+        throw new Error("Invalid race mode");
+    }
+
+    const session = this.getActiveSession();
+
+    if (!session) {
+        throw new Error("No active race");
+    }
+
+    if (session.raceMode === "finish") {
+        throw new Error("Race has already finished");
+    }
+    
+    session.raceMode = mode;
+    if (mode === "finish") {
+         this.stopRaceTimer();
+    }
+    return session;
+  }
+
+  finishRace(){
+    return this.setRaceMode("finish")
+  }
+  endSession(){
+    const session = this.getActiveSession();
+
+    if (!session) {
+        throw new Error("No active race");
+    }
+
+    if (session.raceMode !== "finish") {
+        throw new Error("Race must be finished first");
+    }
+
+    session.status = "completed";
+    session.raceMode = "danger";
+    session.endTime = Date.now();
+
+    return session;
+  }
+
+  getRemainingTime() {
+    if (this.raceDeadline === null) {
+        return 0;
+    }
+
+    return Math.max(
+        0,
+        Math.ceil((this.raceDeadline - Date.now()) / 1000)
+    );
+}
+
+  startRaceTimer(){
+    this.stopRaceTimer();
+
+    const session = this.getActiveSession();
+
+    if (!session || session.raceMode === "finish") {
+        throw new Error("No running race");
+    }
+
+    const duration = config.raceDuration * 1000;
+
+    this.raceDeadline = Date.now() + duration;
+
+    this.raceTimer = setTimeout(() => {
+        this.finishRace();
+    }, duration);
+  }
+  stopRaceTimer(){
+    clearTimeout(this.raceTimer);
+
+    this.raceTimer = null;
+    this.raceDeadline = null;
+  }
+
 }
 
 export default RaceManager;
