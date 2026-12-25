@@ -1,5 +1,5 @@
 import { socket } from '../shared/socket.js';
-
+import { connectWithAuth } from '../shared/auth.js';
 // Application state
 let selectedSessionId = null;
 let editingDriverId = null;
@@ -218,4 +218,4 @@ socket.on('connect_error', (error) => {
   console.error('Connection error:', error.message);
 });
 
-socket.connect();
+connectWithAuth("receptionist");
