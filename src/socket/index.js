@@ -8,12 +8,33 @@ export function initSocket(server) {
   });
 
   const raceManager = new RaceManager();
+  function getRaceState() {
+    const activeSession = raceManager.getActiveSession();
+
+    return {
+        activeSession: activeSession ?? null,
+        nextSession: raceManager.getNextSession() ?? null,
+        raceMode: activeSession?.raceMode ?? "danger",
+        remainingTime: raceManager.getRemainingTime(),
+        raceDeadline: raceManager.raceDeadline
+    };
+}
+
+function broadcastRaceState() {
+    io.emit("race:updated", getRaceState());
+
+    io.emit(
+        "sessions:updated",
+        raceManager.getUpcomingSessions()
+    );
+}
+
+  raceManager.on("race:changed", broadcastRaceState);
   io.use(authenticateSocket);
   io.on('connection', (socket) => {
     //Connection lifecycle
     console.log(`Client connected: ${socket.id}`);
     console.log(`Role: ${socket.data.role}`);
-
     socket.on('disconnect', (socket) => {
       console.log(`Client disconnected: ${socket.id}`);
     });
@@ -22,13 +43,11 @@ export function initSocket(server) {
     socket.emit('sessions:updated', raceManager.getUpcomingSessions());
     socket.on('sessions:create', () => {
       raceManager.createSession();
-      const sessions = raceManager.getUpcomingSessions();
-      io.emit('sessions:updated', sessions);
+      broadcastRaceState();
     });
     socket.on('sessions:remove', (sessionId) => {
       raceManager.removeSession(sessionId);
-      const sessions = raceManager.getUpcomingSessions();
-      io.emit('sessions:updated', sessions);
+      broadcastRaceState();
     });
 
     //Driver Management
@@ -38,8 +57,7 @@ export function initSocket(server) {
 
         raceManager.updateDriver(sessionId, driverId, name, carNumber);
 
-        const sessions = raceManager.getUpcomingSessions();
-        io.emit('sessions:updated', sessions);
+        broadcastRaceState();
 
         callback({ success: true });
       } catch (error) {
@@ -56,9 +74,7 @@ export function initSocket(server) {
 
         raceManager.addDriver(sessionId, name, carNumber);
 
-        const sessions = raceManager.getUpcomingSessions();
-
-        io.emit('sessions:updated', sessions);
+        broadcastRaceState();
 
         callback({ success: true });
       } catch (error) {
@@ -71,8 +87,67 @@ export function initSocket(server) {
 
     socket.on('drivers:remove', ({ sessionId, driverId }) => {
       raceManager.removeDriver(sessionId, driverId);
-      io.emit('sessions:updated', raceManager.getUpcomingSessions());
+      broadcastRaceState();
     });
+    /////////////////////////////////////////////////////////
+    /* Race control calls */
+
+    socket.emit("race:updated", getRaceState());
+    socket.on("race:start", (callback) => {
+      try {
+          if (socket.data.role !== "safety") {
+              throw new Error("Unauthorized");
+          }
+
+          raceManager.startRace();
+
+          callback?.({ success: true });
+
+      } catch (error) {
+          callback?.({
+              success: false,
+              error: error.message
+          });
+      }
+    });
+
+    socket.on("race:mode", (mode, callback) => {
+      try {
+          if (socket.data.role !== "safety") {
+              throw new Error("Unauthorized");
+          }
+
+          raceManager.setRaceMode(mode);
+
+          callback?.({ success: true });
+
+      } catch (error) {
+          callback?.({
+              success: false,
+              error: error.message
+          });
+      }
+   });
+
+
+    socket.on("race:end", (callback) => {
+      try {
+          if (socket.data.role !== "safety") {
+              throw new Error("Unauthorized");
+          }
+
+          raceManager.endSession();
+
+          callback?.({ success: true });
+
+      } catch (error) {
+          callback?.({
+              success: false,
+              error: error.message
+          });
+      }
+    });
+
   });
 
   return io;

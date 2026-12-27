@@ -4,8 +4,11 @@ import RaceSession from '../models/RaceSession.js';
 import Driver from '../models/Driver.js';
 import Car from '../models/Car.js';
 import { config } from '../config.js';
-class RaceManager {
+import { EventEmitter } from 'node:events';
+
+export  class RaceManager extends EventEmitter  {
   constructor() {
+    super();
     this.sessions = [];
     this.raceTimer = null;
     this.raceDeadline = null;
@@ -210,6 +213,7 @@ class RaceManager {
     session.startTime = Date.now();
     this.startRaceTimer();
 
+    this.emit("race:changed");
     return session;
   }
   setRaceMode(mode){
@@ -233,6 +237,8 @@ class RaceManager {
     if (mode === "finish") {
          this.stopRaceTimer();
     }
+
+    this.emit("race:changed");
     return session;
   }
 
@@ -254,6 +260,7 @@ class RaceManager {
     session.raceMode = "danger";
     session.endTime = Date.now();
 
+    this.emit("race:changed");
     return session;
   }
 
