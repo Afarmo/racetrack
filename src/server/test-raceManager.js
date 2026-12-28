@@ -5,148 +5,145 @@ const manager = new RaceManager();
 
 // Create session
 function testRaceLifecycle() {
-    const manager = new RaceManager();
+  const manager = new RaceManager();
 
-    const session1 = manager.createSession();
-    const session2 = manager.createSession();
+  const session1 = manager.createSession();
+  const session2 = manager.createSession();
 
-    try {
-        // Test starting a race
-        manager.startRace();
+  try {
+    // Test starting a race
+    manager.startRace();
 
-        assert.equal(session1.status, "active");
-        assert.equal(session1.raceMode, "safe");
-        assert.equal(manager.getActiveSession(), session1);
-        assert.equal(manager.getNextSession(), session2);
+    assert.equal(session1.status, 'active');
+    assert.equal(session1.raceMode, 'safe');
+    assert.equal(manager.getActiveSession(), session1);
+    assert.equal(manager.getNextSession(), session2);
 
-        // Started race disappears from upcoming sessions
-        assert.equal(manager.getUpcomingSessions().length, 1);
+    // Started race disappears from upcoming sessions
+    assert.equal(manager.getUpcomingSessions().length, 1);
 
-        // Cannot start another race
-        assert.throws(() => manager.startRace());
+    // Cannot start another race
+    assert.throws(() => manager.startRace());
 
-        // Test race modes
-        manager.setRaceMode("hazard");
-        assert.equal(session1.raceMode, "hazard");
+    // Test race modes
+    manager.setRaceMode('hazard');
+    assert.equal(session1.raceMode, 'hazard');
 
-        manager.setRaceMode("danger");
-        assert.equal(session1.raceMode, "danger");
+    manager.setRaceMode('danger');
+    assert.equal(session1.raceMode, 'danger');
 
-        manager.setRaceMode("safe");
-        assert.equal(session1.raceMode, "safe");
+    manager.setRaceMode('safe');
+    assert.equal(session1.raceMode, 'safe');
 
-        // Invalid mode
-        assert.throws(() => manager.setRaceMode("invalid"));
+    // Invalid mode
+    assert.throws(() => manager.setRaceMode('invalid'));
 
-        // Cannot end an unfinished race
-        assert.throws(() => manager.endSession());
+    // Cannot end an unfinished race
+    assert.throws(() => manager.endSession());
 
-        // Finish the race
-        manager.finishRace();
-        assert.equal(session1.raceMode, "finish");
+    // Finish the race
+    manager.finishRace();
+    assert.equal(session1.raceMode, 'finish');
 
-        // Cannot change mode after finishing
-        assert.throws(() => manager.setRaceMode("safe"));
+    // Cannot change mode after finishing
+    assert.throws(() => manager.setRaceMode('safe'));
 
-        // Timer should be stopped
-        assert.equal(manager.raceTimer, null);
+    // Timer should be stopped
+    assert.equal(manager.raceTimer, null);
 
-        // End the session
-        manager.endSession();
+    // End the session
+    manager.endSession();
 
-        assert.equal(session1.status, "completed");
-        assert.equal(session1.raceMode, "danger");
-        assert.equal(manager.getActiveSession(), undefined);
+    assert.equal(session1.status, 'completed');
+    assert.equal(session1.raceMode, 'danger');
+    assert.equal(manager.getActiveSession(), undefined);
 
-        // Start the next race
-        manager.startRace();
+    // Start the next race
+    manager.startRace();
 
-        assert.equal(manager.getActiveSession(), session2);
-        assert.equal(session2.raceMode, "safe");
+    assert.equal(manager.getActiveSession(), session2);
+    assert.equal(session2.raceMode, 'safe');
 
-        console.log("PASS: Race lifecycle");
-    } finally {
-        manager.stopRaceTimer();
-    }
+    console.log('PASS: Race lifecycle');
+  } finally {
+    manager.stopRaceTimer();
+  }
 }
-
 
 async function testRaceTimer() {
-    const manager = new RaceManager();
-    const originalDuration = config.raceDuration;
+  const manager = new RaceManager();
+  const originalDuration = config.raceDuration;
 
-    try {
-        config.raceDuration = 1;
-
-        const session = manager.createSession();
-
-        manager.startRace();
-
-        assert.equal(session.raceMode, "safe");
-        assert.equal(manager.getRemainingTime(), 1);
-
-        // Wait for the timer to expire
-        await new Promise(resolve => setTimeout(resolve, 1200));
-
-        assert.equal(session.raceMode, "finish");
-        assert.equal(manager.getRemainingTime(), 0);
-        assert.equal(manager.raceTimer, null);
-
-        // Session remains active until the official ends it
-        assert.equal(session.status, "active");
-
-        console.log("PASS: Automatic race finish");
-    } finally {
-        manager.stopRaceTimer();
-        config.raceDuration = originalDuration;
-    }
-}
-
-function testActiveSessionProtection() {
-    const manager = new RaceManager();
+  try {
+    config.raceDuration = 1;
 
     const session = manager.createSession();
 
-    manager.addDriver(session.id, "Alex", 3);
+    manager.startRace();
 
-    const driver = session.drivers[0];
-    const originalName = driver.name;
-    const originalCarNumber = driver.carNumber;
-    try {
-        manager.startRace();
+    assert.equal(session.raceMode, 'safe');
+    assert.equal(manager.getRemainingTime(), 1);
 
-        // Cannot add a driver
-        assert.throws(() => {
-            manager.addDriver(session.id, "John", 5);
-        });
+    // Wait for the timer to expire
+    await new Promise((resolve) => setTimeout(resolve, 1200));
 
-        // Cannot edit a driver
-        assert.throws(() => {
-            manager.updateDriver(session.id, driver.id, "Adam", 7);
-        });
+    assert.equal(session.raceMode, 'finish');
+    assert.equal(manager.getRemainingTime(), 0);
+    assert.equal(manager.raceTimer, null);
 
-        // Cannot remove a driver
-        assert.throws(() => {
-            manager.removeDriver(session.id, driver.id);
-        });
+    // Session remains active until the official ends it
+    assert.equal(session.status, 'active');
 
-        // Cannot delete an active session
-        assert.throws(() => {
-            manager.removeSession(session.id);
-        });
-
-        // Verify that the original data remains unchanged
-        assert.equal(session.drivers.length, 1);
-        assert.equal(driver.name, originalName);
-        assert.equal(driver.carNumber, originalCarNumber);
-        assert.equal(manager.getSessionById(session.id), session);
-        console.log("PASS: Active session protection");
-
-    } finally {
-        manager.stopRaceTimer();
-    }
+    console.log('PASS: Automatic race finish');
+  } finally {
+    manager.stopRaceTimer();
+    config.raceDuration = originalDuration;
+  }
 }
 
+function testActiveSessionProtection() {
+  const manager = new RaceManager();
+
+  const session = manager.createSession();
+
+  manager.addDriver(session.id, 'Alex', 3);
+
+  const driver = session.drivers[0];
+  const originalName = driver.name;
+  const originalCarNumber = driver.carNumber;
+  try {
+    manager.startRace();
+
+    // Cannot add a driver
+    assert.throws(() => {
+      manager.addDriver(session.id, 'John', 5);
+    });
+
+    // Cannot edit a driver
+    assert.throws(() => {
+      manager.updateDriver(session.id, driver.id, 'Adam', 7);
+    });
+
+    // Cannot remove a driver
+    assert.throws(() => {
+      manager.removeDriver(session.id, driver.id);
+    });
+
+    // Cannot delete an active session
+    assert.throws(() => {
+      manager.removeSession(session.id);
+    });
+
+    // Verify that the original data remains unchanged
+    assert.equal(session.drivers.length, 1);
+    assert.equal(driver.name, originalName);
+    assert.equal(driver.carNumber, originalCarNumber);
+    assert.equal(manager.getSessionById(session.id), session);
+    console.log('PASS: Active session protection');
+  } finally {
+    manager.stopRaceTimer();
+  }
+}
 
 testRaceLifecycle();
 await testRaceTimer();

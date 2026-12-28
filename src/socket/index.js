@@ -12,24 +12,21 @@ export function initSocket(server) {
     const activeSession = raceManager.getActiveSession();
 
     return {
-        activeSession: activeSession ?? null,
-        nextSession: raceManager.getNextSession() ?? null,
-        raceMode: activeSession?.raceMode ?? "danger",
-        remainingTime: raceManager.getRemainingTime(),
-        raceDeadline: raceManager.raceDeadline
+      activeSession: activeSession ?? null,
+      nextSession: raceManager.getNextSession() ?? null,
+      raceMode: activeSession?.raceMode ?? 'danger',
+      remainingTime: raceManager.getRemainingTime(),
+      raceDeadline: raceManager.raceDeadline,
     };
-}
+  }
 
-function broadcastRaceState() {
-    io.emit("race:updated", getRaceState());
+  function broadcastRaceState() {
+    io.emit('race:updated', getRaceState());
 
-    io.emit(
-        "sessions:updated",
-        raceManager.getUpcomingSessions()
-    );
-}
+    io.emit('sessions:updated', raceManager.getUpcomingSessions());
+  }
 
-  raceManager.on("race:changed", broadcastRaceState);
+  raceManager.on('race:changed', broadcastRaceState);
   io.use(authenticateSocket);
   io.on('connection', (socket) => {
     //Connection lifecycle
@@ -92,62 +89,57 @@ function broadcastRaceState() {
     /////////////////////////////////////////////////////////
     /* Race control calls */
 
-    socket.emit("race:updated", getRaceState());
-    socket.on("race:start", (callback) => {
+    socket.emit('race:updated', getRaceState());
+    socket.on('race:start', (callback) => {
       try {
-          if (socket.data.role !== "safety") {
-              throw new Error("Unauthorized");
-          }
+        if (socket.data.role !== 'safety') {
+          throw new Error('Unauthorized');
+        }
 
-          raceManager.startRace();
+        raceManager.startRace();
 
-          callback?.({ success: true });
-
+        callback?.({ success: true });
       } catch (error) {
-          callback?.({
-              success: false,
-              error: error.message
-          });
+        callback?.({
+          success: false,
+          error: error.message,
+        });
       }
     });
 
-    socket.on("race:mode", (mode, callback) => {
+    socket.on('race:mode', (mode, callback) => {
       try {
-          if (socket.data.role !== "safety") {
-              throw new Error("Unauthorized");
-          }
+        if (socket.data.role !== 'safety') {
+          throw new Error('Unauthorized');
+        }
 
-          raceManager.setRaceMode(mode);
+        raceManager.setRaceMode(mode);
 
-          callback?.({ success: true });
-
+        callback?.({ success: true });
       } catch (error) {
-          callback?.({
-              success: false,
-              error: error.message
-          });
-      }
-   });
-
-
-    socket.on("race:end", (callback) => {
-      try {
-          if (socket.data.role !== "safety") {
-              throw new Error("Unauthorized");
-          }
-
-          raceManager.endSession();
-
-          callback?.({ success: true });
-
-      } catch (error) {
-          callback?.({
-              success: false,
-              error: error.message
-          });
+        callback?.({
+          success: false,
+          error: error.message,
+        });
       }
     });
 
+    socket.on('race:end', (callback) => {
+      try {
+        if (socket.data.role !== 'safety') {
+          throw new Error('Unauthorized');
+        }
+
+        raceManager.endSession();
+
+        callback?.({ success: true });
+      } catch (error) {
+        callback?.({
+          success: false,
+          error: error.message,
+        });
+      }
+    });
   });
 
   return io;

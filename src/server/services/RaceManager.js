@@ -6,7 +6,7 @@ import Car from '../models/Car.js';
 import { config } from '../config.js';
 import { EventEmitter } from 'node:events';
 
-export  class RaceManager extends EventEmitter  {
+export class RaceManager extends EventEmitter {
   constructor() {
     super();
     this.sessions = [];
@@ -178,110 +178,107 @@ export  class RaceManager extends EventEmitter  {
   }
 
   removeSession(sessionId) {
-      const session = this.getSessionById(sessionId);
+    const session = this.getSessionById(sessionId);
 
     if (!session) {
-        throw new Error("Session not found");
+      throw new Error('Session not found');
     }
 
-    if (session.status !== "upcoming") {
-        throw new Error("Only upcoming sessions can be removed");
+    if (session.status !== 'upcoming') {
+      throw new Error('Only upcoming sessions can be removed');
     }
 
-    this.sessions = this.sessions.filter(s => s.id !== sessionId);
+    this.sessions = this.sessions.filter((s) => s.id !== sessionId);
   }
 
-  getActiveSession(){
-    return this.sessions.find(s => s.status === "active")
+  getActiveSession() {
+    return this.sessions.find((s) => s.status === 'active');
   }
-  getNextSession(){
-    return this.sessions.find(s => s.status === "upcoming")
+  getNextSession() {
+    return this.sessions.find((s) => s.status === 'upcoming');
   }
-  startRace(){
+  startRace() {
     if (this.getActiveSession()) {
-        throw new Error("A race is already active");
+      throw new Error('A race is already active');
     }
 
     const session = this.getNextSession();
 
     if (!session) {
-        throw new Error("No upcoming races");
+      throw new Error('No upcoming races');
     }
 
-    session.status = "active";
-    session.raceMode = "safe";
+    session.status = 'active';
+    session.raceMode = 'safe';
     session.startTime = Date.now();
     this.startRaceTimer();
 
-    this.emit("race:changed");
+    this.emit('race:changed');
     return session;
   }
-  setRaceMode(mode){
-    const modes = ["safe", "hazard", "danger", "finish"];
+  setRaceMode(mode) {
+    const modes = ['safe', 'hazard', 'danger', 'finish'];
 
     if (!modes.includes(mode)) {
-        throw new Error("Invalid race mode");
+      throw new Error('Invalid race mode');
     }
 
     const session = this.getActiveSession();
 
     if (!session) {
-        throw new Error("No active race");
+      throw new Error('No active race');
     }
 
-    if (session.raceMode === "finish") {
-        throw new Error("Race has already finished");
+    if (session.raceMode === 'finish') {
+      throw new Error('Race has already finished');
     }
-    
+
     session.raceMode = mode;
-    if (mode === "finish") {
-         this.stopRaceTimer();
+    if (mode === 'finish') {
+      this.stopRaceTimer();
     }
 
-    this.emit("race:changed");
+    this.emit('race:changed');
     return session;
   }
 
-  finishRace(){
-    return this.setRaceMode("finish")
+  finishRace() {
+    return this.setRaceMode('finish');
   }
-  endSession(){
+  endSession() {
     const session = this.getActiveSession();
 
     if (!session) {
-        throw new Error("No active race");
+      throw new Error('No active race');
     }
 
-    if (session.raceMode !== "finish") {
-        throw new Error("Race must be finished first");
+    if (session.raceMode !== 'finish') {
+      throw new Error('Race must be finished first');
     }
 
-    session.status = "completed";
-    session.raceMode = "danger";
+    session.status = 'completed';
+    session.raceMode = 'danger';
     session.endTime = Date.now();
 
-    this.emit("race:changed");
+    this.emit('race:changed');
     return session;
   }
 
   getRemainingTime() {
     if (this.raceDeadline === null) {
-        return 0;
+      return 0;
     }
 
-    return Math.max(
-        0,
-        Math.ceil((this.raceDeadline - Date.now()) / 1000)
-    );
-}
+    return Math.max(0, Math.ceil((this.raceDeadline - Date.now()) / 1000));
+  }
 
-  startRaceTimer(){
+  startRaceTimer() {
     this.stopRaceTimer();
 
     const session = this.getActiveSession();
 
-    if (!session || session.raceMode === "finish") {
-        throw new Error("No running race");
+    if (!session || session.raceMode === 'finish') {
+      throw new Error('No running race');
     }
 
     const duration = config.raceDuration * 1000;
@@ -289,16 +286,15 @@ export  class RaceManager extends EventEmitter  {
     this.raceDeadline = Date.now() + duration;
 
     this.raceTimer = setTimeout(() => {
-        this.finishRace();
+      this.finishRace();
     }, duration);
   }
-  stopRaceTimer(){
+  stopRaceTimer() {
     clearTimeout(this.raceTimer);
 
     this.raceTimer = null;
     this.raceDeadline = null;
   }
-
 }
 
 export default RaceManager;

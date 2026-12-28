@@ -24,199 +24,183 @@ const finishControls = document.getElementById('finish-controls');
 const endSession = document.getElementById('end-session');
 const feedbackMessage = document.getElementById('feedback-message');
 
-
 function renderDrivers(drivers) {
-    driverList.replaceChildren();
+  driverList.replaceChildren();
 
-    drivers.forEach((driver) => {
-        const tr = document.createElement('tr');
+  drivers.forEach((driver) => {
+    const tr = document.createElement('tr');
 
-        const nameTd = document.createElement('td');
-        nameTd.textContent = driver.name;
+    const nameTd = document.createElement('td');
+    nameTd.textContent = driver.name;
 
-        const carTd = document.createElement('td');
-        carTd.textContent = driver.carNumber;
+    const carTd = document.createElement('td');
+    carTd.textContent = driver.carNumber;
 
-        tr.append(nameTd, carTd);
-        driverList.append(tr);
-    });
+    tr.append(nameTd, carTd);
+    driverList.append(tr);
+  });
 }
 
 function renderSession(state) {
-    const session = state.activeSession ?? state.nextSession;
+  const session = state.activeSession ?? state.nextSession;
 
-    sessionTitle.textContent = state.activeSession
-        ? 'Current Race'
-        : 'Next Race';
+  sessionTitle.textContent = state.activeSession ? 'Current Race' : 'Next Race';
 
-    sessionStatus.textContent = state.activeSession
-        ? state.raceMode === 'finish'
-            ? 'Finished'
-            : 'Active'
-        : 'Waiting';
+  sessionStatus.textContent = state.activeSession
+    ? state.raceMode === 'finish'
+      ? 'Finished'
+      : 'Active'
+    : 'Waiting';
 
-    if (!session) {
-        emptyMessage.hidden = false;
-        emptyMessage.textContent = 'No upcoming race sessions';
+  if (!session) {
+    emptyMessage.hidden = false;
+    emptyMessage.textContent = 'No upcoming race sessions';
 
-        driverTable.hidden = true;
-        driverList.replaceChildren();
+    driverTable.hidden = true;
+    driverList.replaceChildren();
 
-        return;
-    }
+    return;
+  }
 
-    emptyMessage.hidden = true;
-    driverTable.hidden = false;
+  emptyMessage.hidden = true;
+  driverTable.hidden = false;
 
-    renderDrivers(session.drivers);
+  renderDrivers(session.drivers);
 }
-
 
 function renderRaceMode(mode) {
-    raceMode.classList.remove(
-        'safe',
-        'hazard',
-        'danger',
-        'finish'
-    );
+  raceMode.classList.remove('safe', 'hazard', 'danger', 'finish');
 
-    raceMode.classList.add(mode);
-    raceMode.textContent = mode.toUpperCase();
+  raceMode.classList.add(mode);
+  raceMode.textContent = mode.toUpperCase();
 }
 
-
 function renderControls(state) {
-    const isActive = state.activeSession !== null;
-    const isFinished = isActive && state.raceMode === 'finish';
+  const isActive = state.activeSession !== null;
+  const isFinished = isActive && state.raceMode === 'finish';
 
-    startRace.hidden = isActive;
+  startRace.hidden = isActive;
 
-    startRace.disabled =
-        !socket.connected || !state.nextSession;
+  startRace.disabled = !socket.connected || !state.nextSession;
 
-    modeControls.hidden = !isActive || isFinished;
+  modeControls.hidden = !isActive || isFinished;
 
-    finishControls.hidden = !isFinished;
+  finishControls.hidden = !isFinished;
 
-    raceTimer.hidden = !isActive;
+  raceTimer.hidden = !isActive;
 
-    modeButtons.forEach((button) => {
-        button.disabled = !socket.connected;
-    });
+  modeButtons.forEach((button) => {
+    button.disabled = !socket.connected;
+  });
 
-    endSession.disabled = !socket.connected;
+  endSession.disabled = !socket.connected;
 }
 
 function formatTime(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
 
-    return `${String(minutes).padStart(2, '0')}:${String(
-        remainingSeconds
-    ).padStart(2, '0')}`;
+  return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
 function stopCountdown() {
-    clearInterval(countdownInterval);
-    countdownInterval = null;
+  clearInterval(countdownInterval);
+  countdownInterval = null;
 }
 
 function renderCountdown(deadline) {
-    stopCountdown();
+  stopCountdown();
 
-    if (deadline === null) {
-        raceTimer.textContent = '00:00';
-        return;
+  if (deadline === null) {
+    raceTimer.textContent = '00:00';
+    return;
+  }
+
+  function updateCountdown() {
+    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+    raceTimer.textContent = formatTime(remaining);
+
+    if (remaining === 0) {
+      stopCountdown();
     }
+  }
 
-    function updateCountdown() {
-        const remaining = Math.max(
-            0,
-            Math.ceil((deadline - Date.now()) / 1000)
-        );
-
-        raceTimer.textContent = formatTime(remaining);
-
-        if (remaining === 0) {
-            stopCountdown();
-        }
-    }
-
-    countdownInterval = setInterval(updateCountdown, 100);
-    updateCountdown();
+  countdownInterval = setInterval(updateCountdown, 100);
+  updateCountdown();
 }
 
 function renderRaceState(state) {
-    raceState = state;
+  raceState = state;
 
-    renderSession(state);
-    renderRaceMode(state.raceMode);
-    renderControls(state);
-    renderCountdown(state.raceDeadline);
+  renderSession(state);
+  renderRaceMode(state.raceMode);
+  renderControls(state);
+  renderCountdown(state.raceDeadline);
 }
 
 function handleResponse(response) {
-    if (response.success) {
-        feedbackMessage.textContent = '';
-    } else {
-        feedbackMessage.textContent = response.error;
-    }
+  if (response.success) {
+    feedbackMessage.textContent = '';
+  } else {
+    feedbackMessage.textContent = response.error;
+  }
 }
 
 startRace.addEventListener('click', () => {
-    if (!socket.connected) return;
+  if (!socket.connected) return;
 
-    socket.emit('race:start', handleResponse);
+  socket.emit('race:start', handleResponse);
 });
 
 modeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-        if (!socket.connected) return;
+  button.addEventListener('click', () => {
+    if (!socket.connected) return;
 
-        const mode = button.dataset.mode;
+    const mode = button.dataset.mode;
 
-        socket.emit('race:mode', mode, handleResponse);
-    });
+    socket.emit('race:mode', mode, handleResponse);
+  });
 });
 
 endSession.addEventListener('click', () => {
-    if (!socket.connected) return;
+  if (!socket.connected) return;
 
-    socket.emit('race:end', handleResponse);
+  socket.emit('race:end', handleResponse);
 });
 
 socket.on('connect', () => {
-    console.log('Connected:', socket.id);
+  console.log('Connected:', socket.id);
 
-    connectionStatus.style.color = 'var(--green)';
-    connectionStatus.textContent = 'Connected';
+  connectionStatus.style.color = 'var(--green)';
+  connectionStatus.textContent = 'Connected';
 });
 
 socket.on('disconnect', (reason) => {
-    console.log('Disconnected:', reason);
+  console.log('Disconnected:', reason);
 
-    connectionStatus.style.color = 'var(--red)';
-    connectionStatus.textContent = 'Disconnected';
+  connectionStatus.style.color = 'var(--red)';
+  connectionStatus.textContent = 'Disconnected';
 
-    startRace.disabled = true;
-    endSession.disabled = true;
+  startRace.disabled = true;
+  endSession.disabled = true;
 
-    modeButtons.forEach((button) => {
-        button.disabled = true;
-    });
+  modeButtons.forEach((button) => {
+    button.disabled = true;
+  });
 
-    stopCountdown();
-    raceTimer.textContent = '--:--';
+  stopCountdown();
+  raceTimer.textContent = '--:--';
 });
 
 socket.on('race:updated', (state) => {
-    console.log('Race state:', state);
+  console.log('Race state:', state);
 
-    renderRaceState(state);
+  renderRaceState(state);
 });
 
 socket.on('connect_error', (error) => {
-    console.error('Connection error:', error.message);
+  console.error('Connection error:', error.message);
 });
 
 connectWithAuth('safety');
