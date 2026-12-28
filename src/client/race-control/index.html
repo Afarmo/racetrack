@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Race Control</title>
+
+    <link rel="stylesheet" href="race-control.css">
+</head>
+<body>
+
+    <header class="header">
+        <div>
+            <h1>Race Control</h1>
+            <p>Safety Official Interface</p>
+        </div>
+
+        <span id="connection-status">Disconnected</span>
+    </header>
+
+    <main class="dashboard">
+
+        <!-- Race Session Information -->
+        <section class="panel session-panel">
+
+            <div class="panel-header">
+                <h2 id="session-title">Next Race</h2>
+                <span id="session-status">Waiting</span>
+            </div>
+
+            <p id="empty-message">No upcoming race sessions</p>
+
+            <table id="driver-table" hidden>
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>Car Number</th>
+                    </tr>
+                </thead>
+
+                <tbody id="driver-list"></tbody>
+            </table>
+
+        </section>
+
+        <!-- Race Controls -->
+        <section class="panel control-panel">
+
+            <h2>Track Control</h2>
+
+            <div id="race-mode" class="race-mode danger">
+                DANGER
+            </div>
+
+            <div id="race-timer" hidden>
+                00:00
+            </div>
+
+            <!-- Before race -->
+            <button id="start-race" disabled>
+                Start Race
+            </button>
+
+            <!-- During race -->
+            <div id="mode-controls" hidden>
+
+                <button class="mode-button safe" data-mode="safe">
+                    Safe
+                </button>
+
+                <button class="mode-button hazard" data-mode="hazard">
+                    Hazard
+                </button>
+
+                <button class="mode-button danger" data-mode="danger">
+                    Danger
+                </button>
+
+                <button class="mode-button finish" data-mode="finish">
+                    Finish
+                </button>
+
+            </div>
+
+            <!-- After finish -->
+            <div id="finish-controls" hidden>
+
+                <p class="finish-message">
+                    Wait until all drivers return to the pit lane.
+                </p>
+
+                <button id="end-session">
+                    End Race Session
+                </button>
+
+            </div>
+
+            <p id="feedback-message" role="alert"></p>
+
+        </section>
+
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="race-control.js"></script>
+
+</body>
+</html>
