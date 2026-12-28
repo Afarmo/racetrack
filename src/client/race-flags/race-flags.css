@@ -1,0 +1,62 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#race-flag {
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Race modes */
+
+.safe {
+    background-color: #008000;
+}
+
+.hazard {
+    background-color: #ffff00;
+}
+
+.danger {
+    background-color: #ff0000;
+}
+
+.finish {
+    background: repeating-conic-gradient(
+        black 0% 25%,
+        white 25% 50%
+    );
+    background-size: 160px 160px;
+}
+
+/* Fullscreen button */
+
+#fullscreen-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+
+    padding: 12px 20px;
+
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+
+    font-size: 16px;
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+#fullscreen-button:hover {
+    background-color: #000;
+}
