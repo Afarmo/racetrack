@@ -10,8 +10,4 @@ app.get('/', (req, res) => {
   res.send('Racetrack');
 });
 
-app.get('/race-track', (req, res) => {
-  res.send('Racetrack');
-});
-
 export default app;
