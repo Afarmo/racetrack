@@ -12,13 +12,14 @@ export function initSocket(server) {
     const activeSession = raceManager.getActiveSession();
 
     return {
-      activeSession: activeSession ?? null,
-      nextSession: raceManager.getNextSession() ?? null,
-      raceMode: activeSession?.raceMode ?? 'danger',
-      remainingTime: raceManager.getRemainingTime(),
-      raceDeadline: raceManager.raceDeadline,
+        activeSession: activeSession ?? null,
+        nextSession: raceManager.getNextSession() ?? null,
+        leaderboardSession: raceManager.getLeaderboardSession(),
+        raceMode: activeSession?.raceMode ?? 'danger',
+        remainingTime: raceManager.getRemainingTime(),
+        raceDeadline: raceManager.raceDeadline,
     };
-  }
+}
 
   function broadcastRaceState() {
     io.emit('race:updated', getRaceState());
@@ -140,6 +141,34 @@ export function initSocket(server) {
         });
       }
     });
+
+    // Lap-line Tracker
+
+  socket.on('laps:record', (carNumber, callback) => {
+      try {
+          if (socket.data.role !== 'observer') {
+              throw new Error('Unauthorized');
+          }
+
+          if (!Number.isInteger(carNumber)) {
+              throw new Error('Invalid car number');
+          }
+
+          raceManager.recordLap(carNumber);
+
+          if (typeof callback === 'function') {
+              callback({ success: true });
+          }
+      } catch (error) {
+          if (typeof callback === 'function') {
+            callback({
+                  success: false,
+                  error: error.message,
+              });
+          }
+      }
+    });
+
   });
 
   return io;

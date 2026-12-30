@@ -7,6 +7,8 @@ class Car {
     this.fastestLap = null;
     this.lastLapTime = null;
     this.laps = [];
+
+    this.lastCrossingTime = null;
   }
 }
 

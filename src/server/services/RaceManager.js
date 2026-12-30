@@ -295,6 +295,50 @@ export class RaceManager extends EventEmitter {
     this.raceTimer = null;
     this.raceDeadline = null;
   }
+
+  recordLap(carNumber) {
+    const session = this.getActiveSession();
+
+    if (!session) {
+        throw new Error('No active race');
+    }
+
+    const car = session.cars.find((car) => car.number === carNumber);
+
+    if (!car) {
+        throw new Error('Car not found');
+    }
+
+    const now = Date.now();
+
+    if (car.lastCrossingTime !== null) {
+        const lapTime = now - car.lastCrossingTime;
+
+        car.laps.push(lapTime);
+        car.lastLapTime = lapTime;
+        car.fastestLap = Math.min(...car.laps);
+    }
+
+    car.lastCrossingTime = now;
+    car.currentLap++;
+
+    this.emit('race:changed');
+
+    return car;
+  }
+
+  getLastCompletedSession() {
+    return this.sessions.findLast(
+        (session) => session.status === 'completed'
+    );
+  }
+
+  getLeaderboardSession() {
+    return this.getActiveSession()
+        ?? this.getLastCompletedSession()
+        ?? null;
+}
+
 }
 
 export default RaceManager;
