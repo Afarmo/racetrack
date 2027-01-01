@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Race Countdown</title>
+    <link rel="stylesheet" href="race-countdown.css" />
+  </head>
+  <body>
+    <main class="countdown-container">
+      <h1>Race Countdown</h1>
+      <div id="countdown">00:00</div>
+      <p>Time Remaining</p>
+    </main>
+
+    <button id="fullscreen-button">⛶ Fullscreen</button>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="race-countdown.js"></script>
+  </body>
+</html>
