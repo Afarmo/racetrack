@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Race Leaderboard</title>
+    <link rel="stylesheet" href="leader-board.css">
+</head>
+<body>
+
+    <header class="header">
+        <h1>Race Leaderboard</h1>
+        <span id="connection-status" class="disconnected">
+            Disconnected
+        </span>
+    </header>
+
+    <main>
+        <section class="race-info">
+            <div class="timer-panel">
+                <span class="panel-label">Time Remaining</span>
+                <div id="countdown">00:00</div>
+            </div>
+
+            <div id="race-flag" class="flag-panel danger">
+                <span class="panel-label">Track Status</span>
+                <span id="race-mode">DANGER</span>
+            </div>
+        </section>
+
+        <section class="leaderboard">
+            <div id="status-message">
+                Waiting for a race session
+            </div>
+
+            <table id="leaderboard-table" hidden>
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Car</th>
+                        <th>Driver</th>
+                        <th>Fastest Lap</th>
+                        <th>Current Lap</th>
+                    </tr>
+                </thead>
+
+                <tbody id="driver-list"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <button id="fullscreen-button">
+            ⛶ Fullscreen
+        </button>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="leader-board.js"></script>
+
+</body>
+</html>
