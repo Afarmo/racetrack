@@ -11,6 +11,22 @@ const fullscreenButton = document.getElementById('fullscreen-button');
 
 let countdownInterval = null;
 
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    console.error('Fullscreen error:', error);
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  fullscreenButton.textContent = document.fullscreenElement ? 'Exit Fullscreen' : '⛶ Fullscreen';
+});
+
 function formatLapTime(milliseconds) {
   if (milliseconds === null) return '--:--.---';
 
