@@ -12,87 +12,76 @@ const fullscreenButton = document.getElementById('fullscreen-button');
 let countdownInterval = null;
 
 function formatLapTime(milliseconds) {
-        if (milliseconds === null) return '--:--.---';
+  if (milliseconds === null) return '--:--.---';
 
-    const minutes = String(Math.floor(milliseconds / 60000)).padStart(2, "0");;
-    const seconds = String(Math.floor((milliseconds % 60000) / 1000)).padStart(2, "0");;
-    const ms = String(milliseconds % 1000).padStart(3, "0");
-    
-    return `${minutes}:${seconds}.${ms}`;
+  const minutes = String(Math.floor(milliseconds / 60000)).padStart(2, '0');
+  const seconds = String(Math.floor((milliseconds % 60000) / 1000)).padStart(2, '0');
+  const ms = String(milliseconds % 1000).padStart(3, '0');
+
+  return `${minutes}:${seconds}.${ms}`;
 }
 
 function sortCars(cars) {
+  const carsCopy = [...cars];
 
-    const carsCopy = [...cars];
+  return carsCopy.sort((a, b) => {
+    const timeA = a.fastestLap ?? Infinity;
+    const timeB = b.fastestLap ?? Infinity;
 
-    return carsCopy.sort((a, b) => {
-        const timeA = a.fastestLap ?? Infinity;
-        const timeB = b.fastestLap ?? Infinity;
-
-        return timeA - timeB;
-    });
-
+    return timeA - timeB;
+  });
 }
 
-
 function renderLeaderboard(session) {
-    driverList.replaceChildren();
+  driverList.replaceChildren();
 
-    if (!session) {
-        leaderboardTable.hidden = true;
-        statusMessage.hidden = false;
-        return;
+  if (!session) {
+    leaderboardTable.hidden = true;
+    statusMessage.hidden = false;
+    return;
+  }
+
+  const cars = sortCars(session.cars);
+
+  cars.forEach((car, index) => {
+    const driver = session.drivers.find((driver) => driver.id === car.driverId);
+
+    const tableRow = document.createElement('tr');
+
+    const positionTd = document.createElement('td');
+    positionTd.textContent = index + 1;
+
+    const carNumberTd = document.createElement('td');
+    carNumberTd.textContent = car.number;
+
+    const driverNameTd = document.createElement('td');
+    driverNameTd.textContent = driver?.name ?? 'Unknown';
+
+    const fastestLapTd = document.createElement('td');
+    fastestLapTd.textContent = formatLapTime(car.fastestLap);
+    fastestLapTd.classList.add('lap-time');
+
+    const currentLapTd = document.createElement('td');
+    currentLapTd.textContent = car.currentLap;
+
+    if (index === 0 && car.fastestLap !== null) {
+      fastestLapTd.classList.add('fastest-driver');
+      positionTd.classList.add('fastest-driver');
     }
 
-    const cars = sortCars(session.cars);
+    tableRow.append(positionTd, carNumberTd, driverNameTd, fastestLapTd, currentLapTd);
 
-    cars.forEach((car, index) => {
-        const driver = session.drivers.find(
-            driver => driver.id === car.driverId
-        );
+    driverList.append(tableRow);
+  });
 
-        const tableRow = document.createElement('tr');
-
-        const positionTd = document.createElement('td');
-        positionTd.textContent = index + 1;
-
-        const carNumberTd = document.createElement('td');
-        carNumberTd.textContent = car.number;
-
-        const driverNameTd = document.createElement('td');
-        driverNameTd.textContent = driver?.name ?? 'Unknown';
-
-        const fastestLapTd = document.createElement('td');
-        fastestLapTd.textContent = formatLapTime(car.fastestLap);
-        fastestLapTd.classList.add('lap-time');
-
-        const currentLapTd = document.createElement('td');
-        currentLapTd.textContent = car.currentLap;
-
-        if (index === 0 && car.fastestLap !== null) {
-            fastestLapTd.classList.add('fastest-driver');
-            positionTd.classList.add('fastest-driver');
-        }
-
-        tableRow.append(
-            positionTd,
-            carNumberTd,
-            driverNameTd,
-            fastestLapTd,
-            currentLapTd
-        );
-
-        driverList.append(tableRow);
-    });
-
-    leaderboardTable.hidden = false;
-    statusMessage.hidden = true;
+  leaderboardTable.hidden = false;
+  statusMessage.hidden = true;
 }
 
 function renderRaceFlag(mode) {
-    raceFlag.classList.remove('safe', 'hazard', 'danger', 'finish');
-    raceFlag.classList.add(mode);
-    raceMode.textContent = mode.toUpperCase();
+  raceFlag.classList.remove('safe', 'hazard', 'danger', 'finish');
+  raceFlag.classList.add(mode);
+  raceMode.textContent = mode.toUpperCase();
 }
 
 function formatTime(seconds) {
@@ -143,11 +132,10 @@ function renderCountDown(seconds) {
   countdown.textContent = formatTime(seconds);
 }
 
-
 function renderRaceState(state) {
-    renderLeaderboard(state.leaderboardSession);
-    renderRaceFlag(state.raceMode);
-    startCountDown(state.raceDeadline);
+  renderLeaderboard(state.leaderboardSession);
+  renderRaceFlag(state.raceMode);
+  startCountDown(state.raceDeadline);
 }
 
 socket.on('race:updated', renderRaceState);
