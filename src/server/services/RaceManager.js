@@ -300,23 +300,23 @@ export class RaceManager extends EventEmitter {
     const session = this.getActiveSession();
 
     if (!session) {
-        throw new Error('No active race');
+      throw new Error('No active race');
     }
 
     const car = session.cars.find((car) => car.number === carNumber);
 
     if (!car) {
-        throw new Error('Car not found');
+      throw new Error('Car not found');
     }
 
     const now = Date.now();
 
     if (car.lastCrossingTime !== null) {
-        const lapTime = now - car.lastCrossingTime;
+      const lapTime = now - car.lastCrossingTime;
 
-        car.laps.push(lapTime);
-        car.lastLapTime = lapTime;
-        car.fastestLap = Math.min(...car.laps);
+      car.laps.push(lapTime);
+      car.lastLapTime = lapTime;
+      car.fastestLap = Math.min(...car.laps);
     }
 
     car.lastCrossingTime = now;
@@ -328,17 +328,12 @@ export class RaceManager extends EventEmitter {
   }
 
   getLastCompletedSession() {
-    return this.sessions.findLast(
-        (session) => session.status === 'completed'
-    );
+    return this.sessions.findLast((session) => session.status === 'completed');
   }
 
   getLeaderboardSession() {
-    return this.getActiveSession()
-        ?? this.getLastCompletedSession()
-        ?? null;
-}
-
+    return this.getActiveSession() ?? this.getLastCompletedSession() ?? null;
+  }
 }
 
 export default RaceManager;

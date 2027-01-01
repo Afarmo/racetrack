@@ -145,87 +145,86 @@ function testActiveSessionProtection() {
   }
 }
 function testLapRecording() {
-    const raceManager = new RaceManager();
-    const session = raceManager.createSession();
+  const raceManager = new RaceManager();
+  const session = raceManager.createSession();
 
-    raceManager.addDriver(session.id, 'Alex', 1);
-    raceManager.addDriver(session.id, 'John', 2);
+  raceManager.addDriver(session.id, 'Alex', 1);
+  raceManager.addDriver(session.id, 'John', 2);
 
-    // Cannot record laps before the race starts
+  // Cannot record laps before the race starts
+  assert.throws(() => raceManager.recordLap(1), /No active race/);
+
+  raceManager.startRace();
+
+  try {
+    // Test 1: First crossing starts lap 1
+    const car = raceManager.recordLap(1);
+
+    assert.equal(car.currentLap, 1);
+    assert.equal(car.fastestLap, null);
+    assert.equal(car.lastLapTime, null);
+    assert.equal(car.laps.length, 0);
+
+    // Test 2: Complete a 24-second lap
+    car.lastCrossingTime = Date.now() - 24000;
+
+    raceManager.recordLap(1);
+
+    assert.equal(car.currentLap, 2);
+    assert.equal(car.laps.length, 1);
+    assert.ok(car.lastLapTime >= 24000);
+    assert.equal(car.fastestLap, car.lastLapTime);
+
+    // Test 3: Complete a faster lap
+    car.lastCrossingTime = Date.now() - 21000;
+
+    raceManager.recordLap(1);
+
+    assert.equal(car.currentLap, 3);
+    assert.equal(car.laps.length, 2);
+    assert.ok(car.laps[1] < car.laps[0]);
+    assert.equal(car.fastestLap, car.laps[1]);
+
+    // Test 4: Complete a slower lap
+    const previousFastest = car.fastestLap;
+
+    car.lastCrossingTime = Date.now() - 26000;
+
+    raceManager.recordLap(1);
+
+    assert.equal(car.currentLap, 4);
+    assert.equal(car.fastestLap, previousFastest);
+
+    // Test 5: Cars are tracked independently
+    const secondCar = raceManager.recordLap(2);
+
+    assert.equal(secondCar.currentLap, 1);
+    assert.equal(secondCar.fastestLap, null);
+    assert.equal(car.currentLap, 4);
+
+    // Test 6: Reject an unregistered car
+    assert.throws(() => raceManager.recordLap(8), /Car not found/);
+
+    // Test 7: Allow crossings during Finish mode
+    raceManager.finishRace();
+
+    car.lastCrossingTime = Date.now() - 22000;
+
+    raceManager.recordLap(1);
+
+    assert.equal(car.currentLap, 5);
+    assert.equal(car.laps.length, 4);
+
+    // Test 8: Reject crossings after the session ends
+    raceManager.endSession();
+
     assert.throws(() => raceManager.recordLap(1), /No active race/);
 
-    raceManager.startRace();
-
-    try {
-        // Test 1: First crossing starts lap 1
-        const car = raceManager.recordLap(1);
-
-        assert.equal(car.currentLap, 1);
-        assert.equal(car.fastestLap, null);
-        assert.equal(car.lastLapTime, null);
-        assert.equal(car.laps.length, 0);
-
-        // Test 2: Complete a 24-second lap
-        car.lastCrossingTime = Date.now() - 24000;
-
-        raceManager.recordLap(1);
-
-        assert.equal(car.currentLap, 2);
-        assert.equal(car.laps.length, 1);
-        assert.ok(car.lastLapTime >= 24000);
-        assert.equal(car.fastestLap, car.lastLapTime);
-
-        // Test 3: Complete a faster lap
-        car.lastCrossingTime = Date.now() - 21000;
-
-        raceManager.recordLap(1);
-
-        assert.equal(car.currentLap, 3);
-        assert.equal(car.laps.length, 2);
-        assert.ok(car.laps[1] < car.laps[0]);
-        assert.equal(car.fastestLap, car.laps[1]);
-
-        // Test 4: Complete a slower lap
-        const previousFastest = car.fastestLap;
-
-        car.lastCrossingTime = Date.now() - 26000;
-
-        raceManager.recordLap(1);
-
-        assert.equal(car.currentLap, 4);
-        assert.equal(car.fastestLap, previousFastest);
-
-        // Test 5: Cars are tracked independently
-        const secondCar = raceManager.recordLap(2);
-
-        assert.equal(secondCar.currentLap, 1);
-        assert.equal(secondCar.fastestLap, null);
-        assert.equal(car.currentLap, 4);
-
-        // Test 6: Reject an unregistered car
-        assert.throws(() => raceManager.recordLap(8), /Car not found/);
-
-        // Test 7: Allow crossings during Finish mode
-        raceManager.finishRace();
-
-        car.lastCrossingTime = Date.now() - 22000;
-
-        raceManager.recordLap(1);
-
-        assert.equal(car.currentLap, 5);
-        assert.equal(car.laps.length, 4);
-
-        // Test 8: Reject crossings after the session ends
-        raceManager.endSession();
-
-        assert.throws(() => raceManager.recordLap(1), /No active race/);
-
-        console.log('PASS: Lap recording');
-    } finally {
-        raceManager.stopRaceTimer();
-    }
+    console.log('PASS: Lap recording');
+  } finally {
+    raceManager.stopRaceTimer();
+  }
 }
-
 
 testRaceLifecycle();
 await testRaceTimer();
